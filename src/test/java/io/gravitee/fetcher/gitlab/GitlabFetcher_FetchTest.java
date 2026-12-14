@@ -180,6 +180,37 @@ class GitlabFetcher_FetchTest {
     }
 
     @Test
+    void should_fetch_content_when_filepath_contains_spaces() throws Exception {
+        assertThat(fetchInV4("/my docs/Getting started.md", "my%20docs%2FGetting%20started.md")).isEqualTo("Gravitee.io is awesome!");
+    }
+
+    @Test
+    void should_keep_a_literal_plus_in_filepath() throws Exception {
+        assertThat(fetchInV4("/docs/C++ guide.md", "docs%2FC%2B%2B%20guide.md")).isEqualTo("Gravitee.io is awesome!");
+    }
+
+    private String fetchInV4(String filepath, String encodedFilepath) throws Exception {
+        String encodedContent = Base64.getEncoder().encodeToString("Gravitee.io is awesome!".getBytes());
+        wiremock.stubFor(
+            get(urlEqualTo("/api/v4/projects/namespace%2Fproject/repository/files/" + encodedFilepath + "?ref=sha1")).willReturn(
+                aResponse().withStatus(200).withBody("{\"content\": \"" + encodedContent + "\"}")
+            )
+        );
+        GitlabFetcherConfiguration config = new GitlabFetcherConfiguration();
+        config.setFilepath(filepath);
+        config.setProject("project");
+        config.setNamespace("namespace");
+        config.setGitlabUrl(wiremock.baseUrl() + "/api/v4");
+        config.setBranchOrTag("sha1");
+        config.setPrivateToken("token");
+        config.setApiVersion(ApiVersion.V4);
+        ReflectionTestUtils.setField(fetcher, "gitlabFetcherConfiguration", config);
+        ReflectionTestUtils.setField(fetcher, "httpClientTimeout", 10_000);
+
+        return new String(fetcher.fetch().getContent().readAllBytes());
+    }
+
+    @Test
     public void shouldThrowExceptionWhenStatusNot200() throws Exception {
         String content = "Gravitee.io is awesome!";
         String encoded = Base64.getEncoder().encodeToString(content.getBytes());

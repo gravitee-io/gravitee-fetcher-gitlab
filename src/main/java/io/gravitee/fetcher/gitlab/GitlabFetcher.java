@@ -213,7 +213,8 @@ public class GitlabFetcher implements FilesFetcher {
                         "/projects/" +
                         encodedProject +
                         "/repository/files/" +
-                        URLEncoder.encode(filepath, "UTF-8") +
+                        // URLEncoder targets query strings: in a path, GitLab reads '+' as a literal plus
+                        URLEncoder.encode(filepath, "UTF-8").replace("+", "%20") +
                         "?ref=" +
                         ref
                     );
