@@ -1,3 +1,10 @@
+## [2.1.3](https://github.com/gravitee-io/gravitee-fetcher-gitlab/compare/2.1.2...2.1.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* fetch files whose path contains a space ([#69](https://github.com/gravitee-io/gravitee-fetcher-gitlab/issues/69)) ([8a7e8a0](https://github.com/gravitee-io/gravitee-fetcher-gitlab/commit/8a7e8a0637313a9d459b140418d3967577fe40f7))
+
 ## [2.1.2](https://github.com/gravitee-io/gravitee-fetcher-gitlab/compare/2.1.1...2.1.2) (2026-02-20)
 
 
