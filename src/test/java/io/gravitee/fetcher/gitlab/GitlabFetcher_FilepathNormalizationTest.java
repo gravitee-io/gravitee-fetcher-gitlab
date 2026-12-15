@@ -52,7 +52,7 @@ class GitlabFetcher_FilepathNormalizationTest {
 
     @Test
     void should_fetch_content_when_filepath_has_no_leading_slash() throws Exception {
-        stubContent();
+        stubContent("path%2Fto%2Ffile");
 
         GitlabFetcher fetcher = fetcher("path/to/file");
         Resource resource = fetcher.fetch();
@@ -79,10 +79,28 @@ class GitlabFetcher_FilepathNormalizationTest {
             .hasNoCause();
     }
 
-    private void stubContent() {
+    @Test
+    void should_fetch_content_when_filepath_contains_spaces() throws Exception {
+        stubContent("my%20docs%2FGetting%20started.md");
+
+        Resource resource = fetcher("/my docs/Getting started.md").fetch();
+
+        assertThat(new String(resource.getContent().readAllBytes())).isEqualTo("Gravitee.io is awesome!");
+    }
+
+    @Test
+    void should_keep_a_literal_plus_in_filepath() throws Exception {
+        stubContent("docs%2FC%2B%2B%20guide.md");
+
+        Resource resource = fetcher("/docs/C++ guide.md").fetch();
+
+        assertThat(new String(resource.getContent().readAllBytes())).isEqualTo("Gravitee.io is awesome!");
+    }
+
+    private void stubContent(String encodedFilepath) {
         String encodedContent = Base64.getEncoder().encodeToString("Gravitee.io is awesome!".getBytes());
         wiremock.stubFor(
-            get(urlEqualTo("/api/v4/projects/namespace%2Fproject/repository/files/path%2Fto%2Ffile?ref=sha1")).willReturn(
+            get(urlEqualTo("/api/v4/projects/namespace%2Fproject/repository/files/" + encodedFilepath + "?ref=sha1")).willReturn(
                 aResponse().withStatus(200).withBody("{\"content\": \"" + encodedContent + "\"}")
             )
         );
